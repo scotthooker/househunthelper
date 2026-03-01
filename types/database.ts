@@ -22,6 +22,7 @@ export interface Database {
           avatar_url?: string | null;
           updated_at?: string;
         };
+        Relationships: [];
       };
       hunts: {
         Row: {
@@ -44,6 +45,15 @@ export interface Database {
           name?: string;
           updated_at?: string;
         };
+        Relationships: [
+          {
+            foreignKeyName: 'hunts_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       hunt_members: {
         Row: {
@@ -61,6 +71,22 @@ export interface Database {
         Update: {
           role?: 'owner' | 'member';
         };
+        Relationships: [
+          {
+            foreignKeyName: 'hunt_members_hunt_id_fkey';
+            columns: ['hunt_id'];
+            isOneToOne: false;
+            referencedRelation: 'hunts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'hunt_members_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       properties: {
         Row: {
@@ -111,6 +137,22 @@ export interface Database {
           scraped_data?: Record<string, unknown> | null;
           updated_at?: string;
         };
+        Relationships: [
+          {
+            foreignKeyName: 'properties_hunt_id_fkey';
+            columns: ['hunt_id'];
+            isOneToOne: false;
+            referencedRelation: 'hunts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'properties_added_by_fkey';
+            columns: ['added_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       ratings: {
         Row: {
@@ -135,6 +177,29 @@ export interface Database {
           score?: number;
           updated_at?: string;
         };
+        Relationships: [
+          {
+            foreignKeyName: 'ratings_property_id_fkey';
+            columns: ['property_id'];
+            isOneToOne: false;
+            referencedRelation: 'properties';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ratings_hunt_id_fkey';
+            columns: ['hunt_id'];
+            isOneToOne: false;
+            referencedRelation: 'hunts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ratings_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       comments: {
         Row: {
@@ -159,6 +224,36 @@ export interface Database {
           body?: string;
           updated_at?: string;
         };
+        Relationships: [
+          {
+            foreignKeyName: 'comments_property_id_fkey';
+            columns: ['property_id'];
+            isOneToOne: false;
+            referencedRelation: 'properties';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comments_hunt_id_fkey';
+            columns: ['hunt_id'];
+            isOneToOne: false;
+            referencedRelation: 'hunts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comments_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comments_parent_id_fkey';
+            columns: ['parent_id'];
+            isOneToOne: false;
+            referencedRelation: 'comments';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       photos: {
         Row: {
@@ -181,8 +276,32 @@ export interface Database {
         Update: {
           caption?: string | null;
         };
+        Relationships: [
+          {
+            foreignKeyName: 'photos_property_id_fkey';
+            columns: ['property_id'];
+            isOneToOne: false;
+            referencedRelation: 'properties';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'photos_hunt_id_fkey';
+            columns: ['hunt_id'];
+            isOneToOne: false;
+            referencedRelation: 'hunts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'photos_uploaded_by_fkey';
+            columns: ['uploaded_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
     };
+    Views: Record<string, never>;
     Functions: {
       is_hunt_member: {
         Args: { p_hunt_id: string };
