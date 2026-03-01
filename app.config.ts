@@ -25,7 +25,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     adaptiveIcon: {
-      foregroundImage: './assets/images/adaptive-icon.png',
+      foregroundImage: './assets/images/android-icon-foreground.png',
+      backgroundImage: './assets/images/android-icon-background.png',
       backgroundColor: '#1a1a2e',
     },
     package: 'com.nestmate.app',
@@ -43,6 +44,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-camera',
       {
         cameraPermission: 'NestMate uses your camera to photograph properties.',
+      },
+    ],
+    [
+      'expo-notifications',
+      {
+        icon: './assets/images/icon.png',
+        color: '#1a1a2e',
       },
     ],
   ],
