@@ -3,12 +3,15 @@ import { Stack } from 'expo-router';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import * as SplashScreen from 'expo-splash-screen';
+import { usePushNotifications } from '@/hooks/use-push-notifications';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+
+  usePushNotifications();
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
