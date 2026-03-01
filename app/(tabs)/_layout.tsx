@@ -1,8 +1,13 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/constants/theme';
+import { useHuntStore } from '@/stores/hunt-store';
+import { useHuntRealtime } from '@/hooks/use-hunt-realtime';
 
 export default function TabLayout() {
+  const currentHunt = useHuntStore((s) => s.currentHunt);
+  useHuntRealtime(currentHunt?.id ?? null);
+
   return (
     <Tabs
       screenOptions={{
