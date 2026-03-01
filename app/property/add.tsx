@@ -1,9 +1,18 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert, Pressable } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Alert,
+  Pressable,
+  ActivityIndicator,
+} from 'react-native';
 import { router } from 'expo-router';
 import { useAuthStore } from '@/stores/auth-store';
 import { useHuntStore } from '@/stores/hunt-store';
 import { usePropertyStore } from '@/stores/property-store';
+import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { GUT_FEELINGS } from '@/constants/rating-criteria';
@@ -93,6 +102,59 @@ export default function AddPropertyScreen() {
   const [gutFeeling, setGutFeeling] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
+  const [scraping, setScraping] = useState(false);
+
+  async function handleAutoFill() {
+    const trimmedUrl = url.trim();
+    if (!trimmedUrl) {
+      Alert.alert('Error', 'Please enter a listing URL first.');
+      return;
+    }
+
+    setScraping(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('scrape-listing', {
+        body: { url: trimmedUrl },
+      });
+
+      if (error) {
+        Alert.alert('Auto-fill Failed', error.message ?? 'Could not extract listing data.');
+        return;
+      }
+
+      const extracted = data?.data;
+      if (!extracted) {
+        Alert.alert('Auto-fill Failed', 'No data could be extracted from this URL.');
+        return;
+      }
+
+      // Fill form fields from extracted data, only overwriting empty fields
+      if (!name && extracted.title) {
+        setName(String(extracted.title));
+      }
+      if (!address && extracted.address) {
+        setAddress(String(extracted.address));
+      }
+      if (!price && extracted.price != null) {
+        setPrice(String(extracted.price));
+      }
+      if (extracted.bedrooms != null) {
+        setBedrooms(Number(extracted.bedrooms));
+      }
+      if (extracted.bathrooms != null) {
+        setBathrooms(Number(extracted.bathrooms));
+      }
+      if (!notes && extracted.description) {
+        setNotes(String(extracted.description));
+      }
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to auto-fill from URL.';
+      Alert.alert('Error', message);
+    } finally {
+      setScraping(false);
+    }
+  }
 
   async function handleSubmit() {
     if (!name.trim()) {
@@ -147,6 +209,19 @@ export default function AddPropertyScreen() {
         keyboardType="url"
         autoCapitalize="none"
       />
+      {url.trim().length > 0 && (
+        <Pressable
+          style={[styles.autoFillButton, scraping && styles.autoFillButtonDisabled]}
+          onPress={handleAutoFill}
+          disabled={scraping}
+        >
+          {scraping ? (
+            <ActivityIndicator size="small" color={colors.primary} />
+          ) : (
+            <Text style={styles.autoFillText}>Auto-fill from URL</Text>
+          )}
+        </Pressable>
+      )}
       <Input
         label="Price"
         value={price}
@@ -241,4 +316,21 @@ const styles = StyleSheet.create({
   gutEmoji: { fontSize: 24, marginBottom: 2 },
   gutLabel: { ...typography.caption, color: colors.textSecondary },
   gutLabelSelected: { color: colors.primary, fontWeight: '600' },
+  autoFillButton: {
+    alignSelf: 'flex-start',
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    marginTop: -spacing.sm,
+  },
+  autoFillButtonDisabled: {
+    opacity: 0.5,
+  },
+  autoFillText: {
+    ...typography.bodySmall,
+    color: colors.primary,
+    fontWeight: '600',
+  },
 });
